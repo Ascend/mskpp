@@ -587,7 +587,7 @@ out = vconv_vdeq(ub_x, ub_y, "FP32")
 
 vector_dup指令抽象。
 
-y = vector_dup(x)，x、 y按元素进行填充。
+`y = vector_dup(x)`，x、y按元素进行填充。
 
 **接口原型**
 
@@ -626,7 +626,7 @@ out = vector_dup(ub_x, ub_y, [8, 2048])
 
 vexp指令抽象。
 
-y = vexp(x)，x、y按元素取指数。
+`y = vexp(x)`，x、y按元素取指数。
 
 **接口原型**
 
@@ -645,6 +645,7 @@ class vexp(x, y)
 
 ```python
 from mskpp import vexp, Tensor
+gm_x = Tensor("GM")
 ub_x = Tensor("UB")
 ub_x.load(gm_x)
 ub_y = Tensor("UB")
@@ -697,7 +698,7 @@ out = vln(ub_x, ub_y)
 
 vmax指令抽象。
 
-z = vmax(x, y)，x、y按元素取最大。
+`z = vmax(x, y)`，x、y按元素取最大。
 
 **接口原型**
 
@@ -957,7 +958,7 @@ out = vabs(ub_x, ub_y)
 
 vaddrelu指令抽象。
 
-z = vaddrelu(x, y)，x、y按元素相加后再计算relu值。
+`z = vaddrelu(x, y)`，x、y按元素相加后再计算relu值。
 
 **接口原型**
 
@@ -1033,7 +1034,7 @@ out = vaddreluconv(ub_x, ub_y, ub_z)
 
 vadds指令抽象。
 
-z = vadds(x, y)，vadds计算向量x与标量y的和。
+`z = vadds(x, y)`，vadds计算向量x与标量y的和。
 
 **接口原型**
 
@@ -1824,7 +1825,7 @@ out = vmaxs(ub_x, 5, ub_z)
 
 vmin指令抽象。
 
-对两个向量中的每个元素和标量进行比较，返回较小者。
+对两个向量中的每个元素进行比较，返回较小者。
 
 **接口原型**
 
@@ -1901,9 +1902,9 @@ z = x * y + z，x、y按元素相乘后与z按元素相加，可以通过if_mix�
 
 目前支持：
 
-type = f16，f16 = f16 * f16 + f16。
+`type = f16`，`f16 = f16 * f16 + f16`。
 
-type = f32，f32 = f32 * f32 + f32。
+`type = f32`，`f32 = f32 * f32 + f32`。
 
 if_mix = True时，f32 = f16 * f16 + f32。其中x、y向量使用64个元素的f16数据用于计算，源向量仅使用低4个block，4个高block被忽略。Xd是64个元素的包含8个block的f32数据，同时作为目标向量和第三个源向量。
 
@@ -2434,7 +2435,7 @@ out = vsqrt(ub_x, ub_y)
 
 vsubrelu指令抽象。
 
-z = vsubrelu(x, y)，x、y按元素相减后再计算relu值。
+`z = vsubrelu(x, y)`，x、y按元素相减后再计算relu值。
 
 **接口原型**
 
@@ -2510,7 +2511,7 @@ out = vsubreluconv(ub_x, ub_y, ub_z)
 
 vtranspose指令抽象。
 
-从输入地址x（32字节对齐）开始转置一个16x16矩阵，每个元素为16位，结果输出到y中，输入输出都是连续的512B存储空间。
+从输入地址x（32字节对齐）开始转置一个16x16矩阵，每个元素为16位，结果输出到y中，输入输出都是连续的512字节存储空间。
 
 **接口原型**
 

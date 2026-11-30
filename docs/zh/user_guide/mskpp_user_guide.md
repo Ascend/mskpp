@@ -2,7 +2,7 @@
 
 ## 1. 简介
 
-MindStudio Kernel Performance Prediction（算子设计工具，msKPP）具有性能建模分析的功能，在算子开发前，可根据算子的数学逻辑作为输入、基于msKPP提供的接口，写出一个算子实现方案的算子表达式，获得该方案的算子性能建模结果。由于本身针对性能的预测不需要进行真实的计算，仅需要依据输入和输出的规模，给出对应算法的执行时间，故而，可以在秒级给出性能建模结果。
+MindStudio Kernel Performance Prediction（算子设计工具，msKPP）具有性能建模分析的功能，在算子开发前，可将算子的数学逻辑作为输入、基于msKPP提供的接口，写出一个算子实现方案的算子表达式，获得该方案的算子性能建模结果。由于本身针对性能的预测不需要进行真实的计算，仅需要依据输入和输出的规模，给出对应算法的执行时间，故而，可以在秒级给出性能建模结果。
 
 ## 2. 使用前准备
 
@@ -16,7 +16,7 @@ MindStudio Kernel Performance Prediction（算子设计工具，msKPP）具有�
 > 
 > 如果需要指令占比饼图（instruction_cycle_consumption.html），则需要安装生成饼图所依赖的Python三方库plotly。
 > 
-> ```py
+> ```shell
 > pip3 install plotly
 > ```
 
@@ -89,7 +89,7 @@ msKPP支持tensor拆分使用、debug模式和pipe信息的理论值与msprof实
 
     在昇腾AI处理器的Cube单元中，进行计算的数据格式需要是特殊的私有NZ格式。而通常在GM上的数据都是ND格式，因此在进行Cube运算时，需要将数据格式进行转换。在Atlas A2系列产品中，GM到Cube相关的存储单元的搬运通路已具备ND转NZ的随路转换能力。
 
-    在msKPP工具中，若GM-L1且用户定义GM的tensor是ND，L1的tensor是NZ，或L0C-GM且用户定义L0C上的tensor是NZ，GM的tensor是ND，则开启随路转换，调取相关实测数据。
+    在msKPP工具中，若为GM-L1且用户定义GM的tensor是ND，L1的tensor是NZ，或L0C-GM且用户定义L0C上的tensor是NZ，GM的tensor是ND，则开启随路转换，调取相关实测数据。
 
     ```py
     in_x = Tensor("GM", "FP16", [128, 256], format="ND")
@@ -101,7 +101,7 @@ msKPP支持tensor拆分使用、debug模式和pipe信息的理论值与msprof实
 
 - 支持Cache命中率建模
 
-    L2Cache是指部分GM空间与Vectorcore和cubecore之间存在高带宽的搬运通路，当L2Cache命中率接近100%与L2Cache命中率接近0%时，带宽能有两倍以上的差距。msKPP工具目前支持用户手动调整L2Cache命中率。
+    L2Cache是指部分GM空间与Vectorcore和Cube Core之间存在的高带宽搬运通路，当L2Cache命中率接近100%与L2Cache命中率接近0%时，带宽能有两倍以上的差距。msKPP工具目前支持用户手动调整L2Cache命中率。
 
     ```py
     with Chip("Ascendxxxyy") as chip:
@@ -121,7 +121,7 @@ msKPP支持tensor拆分使用、debug模式和pipe信息的理论值与msprof实
 
 - 支持debug模式
 
-    该模式可使能用户初步定位算子建模过程中哪个指令的出队入队存在问题，提升与工具开发共同定位的效率，使能方式如下：
+    该模式可使能用户初步定位算子建模过程中哪个指令的入队出队存在问题，提升与工具开发共同定位的效率，使能方式如下：
 
     ```py
     with Chip("Ascendxxxyy", debug_mode=True) as chip:
@@ -372,7 +372,7 @@ def my_mmad(gm_x, gm_y, gm_z):
     x.load(l1_x)
     y.load(l1_y)
     z = Tensor("L0C", "FP32", [32, 16], format="NC1HWC0")
-    out = mmad(x, y, z, True)() # 对于输出需要返回传出
+    out = mmad(x, y, z, True)() # 对于输出需要返回
     z = out[0]
     return z
 

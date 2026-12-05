@@ -56,18 +56,20 @@ class Chip:
     def __exit__(self, exc_type, exc_val, exc_tb):
         logger.info("MSKPP instruction performance modeling...")
         time.sleep(0)  # 通过cpu的等待，保证打印等信息的显示时序。
-        if self.debug_mode or Chip.sync_instr_pre_check() is False:
-            Trace().set_enable(False)
-            Metrics().set_enable(False)
-            task_schedule.Schedule().run()
-            return
-        duration = task_schedule.Schedule().run()
-        if self.need_trace:
-            Trace().dump(self.output_dir)
-        if self.need_metrics:
-            Metrics().set_total_duration(duration)
-            Metrics().summary(self.output_dir)
-        self.chip_resource_clear()
+        try:
+            if self.debug_mode or Chip.sync_instr_pre_check() is False:
+                Trace().set_enable(False)
+                Metrics().set_enable(False)
+                task_schedule.Schedule().run()
+                return
+            duration = task_schedule.Schedule().run()
+            if self.need_trace:
+                Trace().dump(self.output_dir)
+            if self.need_metrics:
+                Metrics().set_total_duration(duration)
+                Metrics().summary(self.output_dir)
+        finally:
+            self.chip_resource_clear()
 
     @staticmethod
     def chip_resource_clear():
@@ -76,6 +78,7 @@ class Chip:
         core_type_list.clear()
         Chip.need_instr_log = True
         event_id_dict.clear()
+        Trace().trace_clear()
         Metrics().metrics_clear()
 
     @staticmethod

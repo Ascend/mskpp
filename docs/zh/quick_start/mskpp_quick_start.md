@@ -6,7 +6,7 @@
 
 msKPP工具用于算子开发前的性能建模设计，开发者基于其DSL（Domain-Specific Language，领域专用语言），以算子的数学逻辑为输入，编写算子表达式，即可在秒级内获得性能预测结果。该建模仅依赖输入/输出规模，无需执行真实计算，可高效验证算子实现方案。本文档基于入门教程中开发的简易加法算子，演示 msKPP 工具的核心功能，帮助初学者直观感受msKPP在算子开发过程中的高效与便捷。
 
-本章节以您已完成《[算子开发工具链快速入门](https://gitcode.com/Ascend/msot/blob/master/docs/zh/quick_start/op_tool_quick_start.md)》的全流程操作为前提；若尚未体验，建议先完成该指南以获得更佳的学习效果。
+本章节以用户已完成《[算子开发工具链快速入门](https://gitcode.com/Ascend/msot/blob/master/docs/zh/quick_start/op_tool_quick_start.md)》的全流程操作为前提；若尚未体验，建议先完成该指南以获得更佳的学习效果。
 
 ## 2. 操作步骤
 
@@ -24,13 +24,13 @@ msKPP工具用于算子开发前的性能建模设计，开发者基于其DSL（
 
 > ⏱️ **外网可达环境下预计耗时：约 3 分钟**
 >
-> 安装完成后，您将获得一个预装所有算子工具、示例代码和依赖库的标准化容器环境。
+> 安装完成后，用户将获得一个预装所有算子工具、示例代码和依赖库的标准化容器环境。
 
 #### 2.1.2 执行环境自检脚本（必须通过！）
 
 在正式体验前，请**全文复制下方整段脚本**，粘贴到终端执行，只有输出全部显示为 [PASS] 才能继续：
 
-```bash
+```shell
 # 1. 容器环境检查
 [ -f /.dockerenv ] && [ -n "$ASCEND_HOME_PATH" ] && [ -n "$ATB_HOME_PATH" ] && echo -e "\033[32m[PASS] CANN 容器环境 OK \033[0m" || echo -e "\033[31m[FAIL] 非标容器或未进入容器！\033[0m"
 # 2. 示例代码仓检查
@@ -59,7 +59,7 @@ rm -rf ~/ot_demo/workspace/mskpp && mkdir -p ~/ot_demo/workspace/mskpp && cd ~/o
 
 > [!NOTE]
 > 
-> **知识点（可选阅读）：msKPP 的 DSL 语言方案（Domain-Specific Language，领域专用语言）**
+> **知识点（可选阅读）：msKPP的DSL方案（Domain-Specific Language，领域专用语言）**
 > 
 > 这套类库及接口是专为昇腾性能建模而设计的“方言”，需经过专门学习方可掌握，无法仅凭通用 Python 语法直接编写，但用法较简单，稍加学习即可应用。
 > 常规开发流程：需先导入 Tensor、Chip 以及算子实现所必需的指令（例如 vadd），通过 with 语句进入算子实现的上下文，再创建 Tensor 以执行具体操作。
@@ -137,4 +137,4 @@ MSKPP{timestamp}/
 |     VADD     |    0.0135    |  25   |    -    | 1536 |
 | MOV-UB_TO_GM |    0.4254    |  787  |  3072   |  -   |
 
-由上述内容可见，MOV-UB_TO_GM（从 UB 搬移到 GM）的耗时（Duration）最长，指令周期数（Cycle）也最多，是性能优化中需重点关注的关键路径。在实际开发中，如果发现此类内存搬运耗时占比过高，应优先考虑优化数据复用（Tiling）策略，或使用更高效的搬运指令。
+由上述内容可见，MOV-UB_TO_GM（从 UB 搬运到 GM）的耗时（Duration）最长，指令周期数（Cycle）也最多，是性能优化中需重点关注的关键路径。在实际开发中，如果发现此类内存搬运耗时占比过高，应优先考虑优化数据切分（Tiling）策略，或使用更高效的搬运指令。

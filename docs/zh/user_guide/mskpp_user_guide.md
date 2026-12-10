@@ -1,5 +1,7 @@
 # MindStudio Kernel Performance Prediction用户指南
 
+本文档介绍msKPP（MindStudio Kernel Performance Prediction）算子性能建模工具的功能与使用方法，涵盖使用前准备、算子特性建模、算子计算搬运规格分析、极限性能分析以及算子tiling初步设计，适用于在算子开发前进行性能建模预测的算子开发人员。
+
 ## 1. 简介
 
 MindStudio Kernel Performance Prediction（算子设计工具，msKPP）具有性能建模分析的功能，在算子开发前，可根据算子的数学逻辑作为输入、基于msKPP提供的接口，写出一个算子实现方案的算子表达式，获得该方案的算子性能建模结果。由于本身针对性能的预测不需要进行真实的计算，仅需要依据输入和输出的规模，给出对应算法的执行时间，故而，可以在秒级给出性能建模结果。
@@ -37,7 +39,7 @@ msKPP为了达到理论性能的目标，基于如下[表 1](#111)对实际处�
 
 |性能假设|说明|
 |--|--|
-|内部存储（Local Memory）无限，但用户在生命周期内可用的内存是有限的。|这个假设意味着在实际处理器的建模过程中，不考虑内存容量的限制。这允许用户或开发者可以自由地分配和使用内存资源，而不用担心内存不足的问题。在实际应用中，虽然物理内存是有限的，但这个假设可以简化模型，使得可以专注于其他性能相关的因素。|
+|内部存储（Local Memory）无限，但用户在生命周期内可用的内存是有限的。|这个假设意味着在实际处理器的建模过程中，不考虑内存容量的限制。这允许用户或开发者自由地分配和使用内存资源，而不用担心内存不足的问题。在实际应用中，虽然物理内存是有限的，但这个假设可以简化模型，使得可以专注于其他性能相关的因素。|
 |以统计评估的指令能力代表理论性能。|这个假设认为通过对处理器执行指令的统计分析可以得到其理论上的性能表现，处理器在执行指令时的平均性能可以反映出其最高性能潜力。这个假设有助于在设计和优化过程中，通过统计模型预测来提升处理器的性能。|
 |下发无瓶颈。|这个假设意味着在数据或指令下发到处理器执行单元的过程中，不会遇到任何瓶颈或限制。也就是说，数据传输和指令调度可以无缝进行，不会因为任何硬件或软件的限制而降低性能。|
 
@@ -89,7 +91,7 @@ msKPP支持Tensor拆分使用、debug模式和Pipe信息的理论值与msProf实
 
     在昇腾AI处理器的Cube单元中，进行计算的数据格式需要是特殊的私有NZ格式。而通常在GM上的数据都是ND格式，因此在进行Cube运算时，需要将数据格式进行转换。在Atlas A2系列产品中，GM到Cube相关的存储单元的搬运通路已具备ND转NZ的随路转换能力。
 
-    在msKPP工具中，若GM-L1且用户定义GM的tensor是ND，L1的tensor是NZ，或L0C-GM且用户定义L0C上的tensor是NZ，GM的tensor是ND，则开启随路转换，调取相关实测数据。
+    在msKPP工具中，若GM-L1且用户定义GM的Tensor是ND，L1的Tensor是NZ，或L0C-GM且用户定义L0C上的Tensor是NZ，GM的Tensor是ND，则开启随路转换，调取相关实测数据。
 
     ```py
     in_x = Tensor("GM", "FP16", [128, 256], format="ND")
@@ -101,7 +103,7 @@ msKPP支持Tensor拆分使用、debug模式和Pipe信息的理论值与msProf实
 
 - 支持Cache命中率建模
 
-    L2 Cache是指部分GM空间与Vector Core和Cube Core之间存在高带宽的搬运通路，当L2Cache命中率接近100%与L2Cache命中率接近0%时，带宽能有两倍以上的差距。msKPP工具目前支持用户手动调整L2Cache命中率。
+    L2 Cache是指部分GM空间与Vector Core和Cube Core之间存在高带宽的搬运通路，当L2 Cache命中率接近100%与L2 Cache命中率接近0%时，带宽能有两倍以上的差距。msKPP工具目前支持用户手动调整L2 Cache命中率。
 
     ```py
     with Chip("Ascendxxxyy") as chip:
@@ -231,7 +233,7 @@ if __name__ == '__main__':
 
 对于流水线耗时最长，明显是搬运性能瓶颈的PIPE，通常有如下优化思路：
 
-- 若搬运数据量较大时，尽可能一次搬运较多的数据，充分利用搬运带宽。
+- 搬运数据量较大时，尽可能一次搬运较多的数据，充分利用搬运带宽。
 - 尽可能保证性能瓶颈的PIPE在流水上一直在工作。
 
 **指令信息统计**
@@ -379,7 +381,7 @@ def my_mmad(gm_x, gm_y, gm_z):
 if __name__ == '__main__':
     with Chip("Ascendxxxyy") as chip:
         chip.enable_trace()    # 使能算子模拟流水图的功能，生成trace.json文件
-        chip.enable_metrics()   # 使能单指令及分Pipe的流水信息，生成Instruction_statistic.csv和Pipe_statistic.csv文件
+        chip.enable_metrics()   # 使能单指令及分PIPE的流水信息，生成Instruction_statistic.csv和Pipe_statistic.csv文件
         # 这里进入了对数据切分逻辑的处理，对一大块GM的数据，如何拆分成小数据分批次搬入，如何对
         # 内存进行分片多buffer搬运，都是属于tiling策略的范畴，这里模拟了单buffer情况，
         # 将[160, 240]和[240, 80]的矩阵乘，切割为25个[32, 48]和[48, 16]的小矩阵分批次进行运算的一个tiling策略

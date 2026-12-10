@@ -2,7 +2,9 @@
 
 ## 接口列表
 
-msKPP工具分为基础功能接口和指令接口两种接口类型。基础功能接口用于模拟算子计算中芯片平台、基础数据等。指令接口用于模拟特定的算子指令操作，包括Vector类计算指令和Cube类计算指令。
+msKPP工具分为基础功能接口和指令接口两种接口类型。
+
+基础功能接口用于模拟算子计算中的芯片平台、基础数据等。指令接口用于模拟特定的算子指令操作，包括Vector类计算指令和Cube类计算指令。
 
 **表 1** msKPP工具接口列表
 
@@ -103,7 +105,7 @@ class Chip(name, debug_mode=False)
 |chip.enable_trace()|使能算子模拟流水图的功能，生成流水图文件trace.json。|
 |chip.enable_metrics()|使能单指令及分PIPE的流水信息，生成指令统计（Instruction_statistic.csv）、搬运流水统计（Pipe_statistic.csv）文件和指令占比饼图（instruction_cycle_consumption.html）。|
 |chip.set_cache_hit_ratio(config)|用于使能手动调整L2 Cache命中率，其中config = {"cache_hit_ratio": 0.6}，具体介绍请参见支持cache命中率建模章节。|
-|chip.set_prof_summary_path("xxx/PipeUtilization.csv")|其中PipeUtilization.csv为msprof的结果示例，用于使能PIPE信息的理论值与msprof实测值比对。具体介绍请参见支持PIPE信息的理论值与msprof实测值比对章节。|
+|chip.set_prof_summary_path("xxx/PipeUtilization.csv")|其中PipeUtilization.csv为msProf的结果示例，用于使能PIPE信息的理论值与msProf实测值比对。具体介绍请参见支持PIPE信息的理论值与msprof实测值比对章节。|
 |chip.disable_instr_log()|使能后，抑制指令任务添加和调度结束后的日志打印。|
 
 **约束说明**
@@ -189,7 +191,7 @@ class Tensor(mem_type, dtype=None, size=None, format=None, is_inited=False)
 
 |成员名称|描述|
 |--|--|
-|tensor.set_valid()|使能当前tensor就绪，开启后，以该tensor为输入的指令即可立即启动。|
+|tensor.set_valid()|使能当前tensor就绪，开启后，以该tensor为输入的指令即可启动。|
 |tensor.set_invalid()|使当前tensor处于非就绪状态，关闭后，以该tensor为输入的指令不可立即启动。|
 |tensor.is_valid()|用于获取当前的tensor就绪状态。|
 
@@ -231,7 +233,7 @@ Tensor.load(tensor, repeat=1, set_value=-1, expect_value=-1)
 
 |参数名|输入类型|说明|
 |--|--|--|
-|tensor|变量|输入的其他tensor，其功能与接口中Tensor的定义一致。|
+|tensor|变量|输入的其他Tensor，其功能与接口中Tensor的定义一致。|
 |repeat|int|该参数是对搬运指令repeat的模拟，通过输入该值可获取不同repeat值下搬运通路的带宽值，该带宽值用于计算搬运指令的耗时。非必选参数，默认值为1，建议值为[1,255]之间的整数。当输入的repeat值不满足要求时，系统将会抛出异常："input repeat = *xx* invalid."，其中*xx*为输入的异常repeat值。|
 |set_value|int|设置此tensor数据被依赖的标识号，可以自行定义，需与expect_value配对使用。非必选参数，不输入则不会使能依赖关系。|
 |expect_value|int|设置此tensor数据加载依赖数据的标识号，可以自行定义，需与set_value配对使用。非必选参数，不输入则不会使能依赖关系。|
@@ -601,7 +603,7 @@ class vector_dup(x, y, fill_shape)
 |--|--|--|--|
 |x|输入|Tensor变量|输入x向量Tensor。支持FP16、FP32、INT16、INT32、UINT16、UINT32。|
 |y|输出|Tensor变量|输出y向量Tensor。支持FP16、FP32、INT16、INT32、UINT16、UINT32。|
-|fill_shape|输入|list|表示目标Tensor的要被扩充的shape值。|
+|fill_shape|输入|list|表示目标Tensor要被扩充的shape值。|
 
 **约束说明**
 
@@ -1112,7 +1114,7 @@ z = x * y + z，vaxpy计算向量x与标量y的乘积后，再加上目标地址
 **接口原型**
 
 ```python
-vaxpy(x, y, z, if_mix=False)
+class vaxpy(x, y, z, if_mix=False)
 ```
 
 **参数说明**
@@ -1179,7 +1181,7 @@ out = vbitsort(ub_x, ub_y, ub_z)
 
 **功能说明**
 
-vcgadd指令抽象
+vcgadd指令抽象。
 
 计算每个block元素的和，共计8个block，不支持混合地址。
 
@@ -1220,7 +1222,7 @@ out = vcgadd(ub_x, ub_y, reduce_num)
 
 **功能说明**
 
-vcgmax指令抽象
+vcgmax指令抽象。
 
 计算每个block的最大元素，共计8个block，不支持混合地址。
 
@@ -1261,7 +1263,7 @@ out = vcgmax(ub_x, ub_y, reduce_num)
 
 **功能说明**
 
-vcgmin指令抽象
+vcgmin指令抽象。
 
 计算每个block的最小元素，共计8个block，不支持混合地址。
 
@@ -1536,7 +1538,7 @@ out = vcmpvs(ub_x, ub_y, ub_z)
 
 **功能说明**
 
-vcopy指令抽象
+vcopy指令抽象。
 
 将源地址的Tensor拷贝到目标地址。
 
@@ -1678,7 +1680,7 @@ out = vgatherb(ub_x, ub_y)
 
 vlrelu指令抽象。
 
-若x大于等于0，则z=x；若x小于0，则z=x * y，x按元素与标量y相乘。
+若x大于等于0，则z = x；若x小于0，则z = x * y，x按元素与标量y相乘。
 
 **接口原型**
 
@@ -2101,7 +2103,7 @@ out = vor(ub_x, ub_y, ub_z)
 
 vrec指令抽象。
 
-vrec指令进行浮点倒数估计，找到每个向量的近似倒数估计。
+vrec指令进行浮点倒数估计，获取每个向量的近似倒数估计。
 
 **接口原型**
 
@@ -2228,7 +2230,7 @@ class vrelu(x, y)
 
 |参数名|输入/输出|数据类型|说明|
 |--|--|--|--|
-|x|输入|Tensor变量|输入x向量Tensor。支持float16、float32、int32。|
+|x|输入|Tensor变量|输入x向量Tensor。支持FP16、FP32、INT32。|
 |y|输出|Tensor变量|输出向量Tensor。支持float16、float32、int32。|
 
 **使用示例**

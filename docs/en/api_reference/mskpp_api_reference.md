@@ -252,7 +252,7 @@ None
 
 **Function**
 
-Ensures the synchronization of different instructions between pipelines in a core. After `pipe_src` is scheduled, `pipe_dst` is unblocked. After `set_flag` and `wait_flag` are set, the [Instruction Pipeline Chart (Using MindStudio Insight as an Example)](https://gitcode.com/Ascend/msopprof/blob/master/docs/en/user_guide/msopprof_simulator_user_guide.md) will better meet the user's expectations.
+Ensures the synchronization of different instructions between pipelines in a core. After `pipe_src` is scheduled, `pipe_dst` is unblocked. After `set_flag` and `wait_flag` are set, the [Instruction Pipeline Chart (Using MindStudio Insight as an Example)](https://gitcode.com/Ascend/msopprof/blob/26.3.0/docs/en/user_guide/msopprof_simulator_user_guide.md#instruction-pipeline-chart) will better meet the user's expectations.
 
 **Prototype**
 
@@ -645,6 +645,7 @@ class vexp(x, y)
 
 ```python
 from mskpp import vexp, Tensor
+gm_x = Tensor("GM")
 ub_x = Tensor("UB")
 ub_x.load(gm_x)
 ub_y = Tensor("UB")
@@ -1677,7 +1678,7 @@ None
 
 `vlrelu` instruction abstraction.
 
-If `x` is greater than or equal to 0, `z` = `x`. If `x` is less than 0, `z=x*y`, where `x` is multiplied by scalar `y` by element.
+If `x` is greater than or equal to 0, `z = x`. If `x` is less than 0, `z = x × y`, where `x` is multiplied by scalar `y` by element.
 
 **Prototype**
 
@@ -1714,7 +1715,7 @@ None
 
 `vmadd` instruction abstraction.
 
-`z` = `x` × `z` + `y`. Performs multiplication and addition on each element of the two vectors.
+`z = x × z + y`. Performs multiplication and addition on each element of the two vectors.
 
 **Prototype**
 
@@ -1824,7 +1825,7 @@ None
 
 `vmin` instruction abstraction.
 
-Compares each element in two vectors with a scalar and returns the smaller one.
+Compares each element in the two vectors and returns the smaller one.
 
 **Prototype**
 
@@ -1901,11 +1902,11 @@ None
 
 The value can be:
 
-`type = f16: f16 = f16 × f16 + f16`
+`type = f16`, `f16 = f16 × f16 + f16`.
 
-`type = f32: f32 = f32 × f32 + f32`
+`type = f32`, `f32 = f32 × f32 + f32`.
 
-`if_mix = True`: `f32 = f16 × f16 + f32`. The `x` and `y` vectors use 64-element f16 data for calculation. The source vector uses only the lower four blocks, and the upper four blocks are ignored. `Xd` is 64-element f32 data with eight blocks, and is used as both the target vector and the third source vector.
+When `if_mix = True`, `f32 = f16 × f16 + f32`. The `x` and `y` vectors use 64-element f16 data for calculation. The source vector uses only the lower four blocks, and the upper four blocks are ignored. `Xd` is 64-element f32 data with eight blocks, and is used as both the target vector and the third source vector.
 
 **Prototype**
 
@@ -2287,7 +2288,7 @@ None
 
 `vsel` instruction abstraction.
 
-This function is usually used in conjunction with `vcmp`, which selects an element in the corresponding positions of `x` and `y` based on the obtained `cmp_mask`.
+This function is usually used in conjunction with `vcmp` and selects one element at the corresponding position in `x` and `y` based on the obtained `cmp_mask`.
 
 **Prototype**
 
@@ -2434,7 +2435,7 @@ None
 
 `vsubrelu` instruction abstraction.
 
-`z = vsubrelu(x, y)`, where the relu value is calculated after `x` is subtracted by `y` by element.
+`z = vsubrelu(x, y)`, where the relu value is calculated after `y` is subtracted from `x` by element.
 
 **Prototype**
 
@@ -2510,7 +2511,7 @@ None
 
 `vtranspose` instruction abstraction.
 
-Transposes a 16 × 16 matrix starting from the input address `x` (32-Byte aligned). Each element has 16 bits. The result is output to `y`. The input and output are continuous 512-Byte storage spaces.
+Transposes a 16 × 16 matrix starting from the input address `x` (32-byte aligned). Each element has 16 bits. The result is output to `y`. The input and output are continuous 512-byte storage spaces.
 
 **Prototype**
 

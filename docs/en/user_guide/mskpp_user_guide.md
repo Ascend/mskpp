@@ -13,10 +13,10 @@ Before developing an operator, install the driver, firmware, CANN Toolkit, and o
 Configure the required environment variables according to the requirements. After the configuration is complete, you can directly use the performance modeling function of the msKPP tool. For details, see [Performance Modeling Functions](#performance-modeling-functions).
 
 > [!NOTE]
-> 
+>
 > If you need the instruction proportion pie chart (`instruction_cycle_consumption.html`), install the third-party Python library `plotly` as it is a dependency for generating the pie chart.
 >
-> ```py
+> ```shell
 > pip3 install plotly
 > ```
 
@@ -43,7 +43,7 @@ To achieve the theoretical performance, msKPP models the performance of computat
 
 - [Operator Feature Modeling](#operator-feature-modeling)
 
-    msKPP supports tensor splitting, debug mode, comparison between theoretical values of pipeline information and values measured by msprof, and modeling of operator features (transfer channel, channel conversion, and cache hit ratio). You can select a function as required.
+    msKPP supports tensor splitting, debug mode, comparison between theoretical values of pipeline information and values measured by msProf, and modeling of operator features (transfer channel, channel conversion, and cache hit ratio). You can select a function as required.
 
 - [Operator Computing and Transferring Specification Analysis](#operator-computing-and-transferring-specification-analysis)
 
@@ -61,7 +61,7 @@ To achieve the theoretical performance, msKPP models the performance of computat
 
 ### Function
 
-msKPP supports tensor splitting, debug mode, comparison between theoretical values of pipeline information and values measured by msprof, and modeling of operator features (transfer channel, channel conversion, and cache hit ratio). You can select a function as required. After the modeling is complete, you can perform [Operator Computing and Transferring Specification Analysis](#operator-computing-and-transferring-specification-analysis), [Peak Performance Analysis](#peak-performance-analysis), and [Operator Tiling Preliminary Design](#operator-tiling-preliminary-design).
+msKPP supports tensor splitting, debug mode, comparison between theoretical values of pipeline information and values measured by msProf, and modeling of operator features (transfer channel, channel conversion, and cache hit ratio). You can select a function as required. After the modeling is complete, you can perform [Operator Computing and Transferring Specification Analysis](#operator-computing-and-transferring-specification-analysis), [Peak Performance Analysis](#peak-performance-analysis), and [Operator Tiling Preliminary Design](#operator-tiling-preliminary-design).
 
 ### Precautions
 
@@ -101,7 +101,7 @@ Replace `Ascendxxxyy` in this document with the actual processor type.
 
 - Cache hit ratio
 
-    L2 cache refers to the high-bandwidth transfer channel between part of the GM space and the vector core and the cube core. When the L2 cache hit ratio is close to 100% compared to when it is near 0%, there can be more than a twofold difference in bandwidth. Currently, msKPP allows users to manually adjust the L2 cache hit ratio.
+    L2 cache refers to the high-bandwidth transfer channel between part of the GM space and the Vector Core and the Cube Core. When the L2 cache hit ratio is close to 100% compared to when it is near 0%, there can be more than a twofold difference in bandwidth. Currently, msKPP allows you to manually adjust the L2 cache hit ratio.
 
     ```py
     with Chip("Ascendxxxyy") as chip:
@@ -121,15 +121,15 @@ Replace `Ascendxxxyy` in this document with the actual processor type.
 
 - Debug mode
 
-    This mode enables users to preliminarily locate the instructions that encounter dequeue and enqueue issues during operator modeling, thereby enhancing the efficiency of joint fault location during tool development. The enabling method is as follows:
+    This mode enables users to preliminarily locate the instructions that encounter enqueue and dequeue issues during operator modeling, thereby enhancing the efficiency of joint fault location during tool development. The enabling method is as follows:
 
     ```py
     with Chip("Ascendxxxyy", debug_mode=True) as chip:
     ```
 
-- Comparison between theoretical values of pipeline information and values measured by msprof
+- Comparison between theoretical values of pipeline information and values measured by msProf
 
-    The following uses an Ascend C operator as an example. You can use the `--application` mode to call msprof, and output the `PipeUtilization.csv` file to the `OPPROF_{timestamp}_XXX` directory.
+    The following uses an Ascend C operator as an example. You can use the `--application` mode to call msProf, output the `PipeUtilization.csv` file to the `OPPROF_{timestamp}_XXX` directory, and enable it in the script:
 
     ```py
     with Chip("Ascendxxxyy") as chip:
@@ -219,14 +219,14 @@ The `Pipe_statistic.csv` file collects statistics on the total amount of moved d
 
 The following table describes the key fields.
 
-**Table 1** Field description
+**Table 2** Field description
 
 |Field|Description|
 |--|--|
 |Pipe|Name of a pipe unit in an Ascend NPU.|
 |Duration(us)|Pipeline time consumption (unit: μs).|
 |Cycle|Number of cycles consumed each time an instruction is executed.|
-|Size(Byte)|Transfer volume of a transfer pipeline (unit: Byte).|
+|Size(Byte)|Transfer volume of a transfer pipeline (unit: byte).|
 |Ops|Size of a calculation element in pipelines of the calculation class.|
 
 For the pipeline that takes the longest time and is clearly a bottleneck in transfer performance, the optimization roadmap is as follows:
@@ -244,7 +244,7 @@ The `Instruction_statistic.csv` file collects statistics on the total amount of 
 
 The following table describes the key fields.
 
-**Table 2** Field description
+**Table 3** Field description
 
 |Field|Description|
 |--|--|
@@ -322,7 +322,7 @@ By examining the `trace.json` file, you can find that in an ideal pipeline, `PIP
 
 > [!NOTE]
 > 
-> Enter `chrome://tracing` in the address box of Google Chrome, drag the `.json` file to the blank space to open it, and press the shortcut keys (**W**: zoom in; **S**: zoom out; **A**: move left; **D**: move right) on the keyboard to view the file.
+> Enter `chrome://tracing` in the address box of Google Chrome, drag the `.json` file to the blank space to open it, and press the shortcut keys (**W**: zoom in. **S**: zoom out. **A**: move left. **D**: move right) on the keyboard to view the file.
 
 **Figure 4** trace.json
 

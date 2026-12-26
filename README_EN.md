@@ -18,6 +18,7 @@ English | [简体中文](./README.md)
 
 <span style="font-size:14px;">
 
+🔹 **[Dec 19, 2026]**: MindStudio Kernel Performance Prediction 26.3.0 is released with English documentation merged, documentation usability improvements for 26.3.0, and CI pipeline governance. For details, see [Release Notes](https://gitcode.com/Ascend/mskpp/releases/tag/tag_MindStudio_26.3.0.B090_001).  
 🔹 **[Dec 31, 2025]**: MindStudio Kernel Performance Prediction is fully open-sourced.
 
 </span>
